@@ -126,7 +126,7 @@ h1{font:500 clamp(34px,9vw,48px)/1.04 var(--display);text-wrap:balance;letter-sp
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z"/></svg>
       Open je kerstgroet
     </button>
-    <p class="hint">Zet je geluid aan. Duurt een halve minuut.</p>
+    <p class="hint">Zet je geluid aan. Duurt nog geen halve minuut.</p>
   </section>
   <p class="subs" id="subs" aria-hidden="true"></p>
   <button class="sound" id="sound" type="button" hidden>
@@ -178,18 +178,25 @@ h1{font:500 clamp(34px,9vw,48px)/1.04 var(--display);text-wrap:balance;letter-sp
   let demo = false, demoTimer = null, demoStart = 0, raf = null;
   /* ondertiteling: tijden in seconden, gelijk aan de huidige video. Bij een nieuwe video alleen deze lijst aanpassen. */
   const CUES = [
-    [0.0, 2.3, 'Ho ho ho! Ik ben het echt:'],
-    [2.3, 3.8, 'de kerstman!'],
-    [3.8, 6.2, 'Roze pruik, rood pak in de was.'],
-    [6.2, 8.1, 'Ook ik vier gewoon kerst!'],
-    [8.1, 9.4, 'Lekker dineren.'],
-    [9.4, 12.1, 'En kijk eens rond: prachtig interieur.'],
-    [12.1, 14.1, 'Typisch Blom!']
+    [0.7, 2.1, 'Ho ho ho!'],
+    [2.1, 4.6, 'Ik ben het echt: de kerstman.'],
+    [4.6, 7.0, 'Roze pruik, rood pak in de was.'],
+    [7.0, 8.9, 'Ook ik vier gewoon kerst!'],
+    [8.9, 10.1, 'Lekker dineren.'],
+    [10.1, 12.8, 'En kijk eens rond: prachtig interieur.'],
+    [12.8, 14.0, 'Typisch Blom!'],
+    [14.0, 16.2, 'Ik zit hier beter dan op mijn slee.'],
+    [16.2, 18.5, 'Namens alle medewerkers van Blom:'],
+    [18.5, 21.2, 'fijne feestdagen en een gezond nieuwjaar.'],
+    [21.2, 22.3, 'Proost!'],
+    [22.3, 24.7, 'Wil jij volgend jaar ook zo warmpjes zitten?'],
+    [24.7, 26.0, 'Bel Blom even.'],
+    [26.0, 27.6, 'Het nummer heb je al.']
   ];
   /* volledige tekst voor de definitieve video:
      Ho ho ho! Ik ben het echt: de kerstman. Roze pruik, rood pak in de was. Ook ik vier gewoon kerst! Lekker dineren.
      En kijk eens rond: prachtig interieur. Typisch Blom! Ik zit hier beter dan op mijn slee. Namens alle medewerkers van Blom:
-     fijne feestdagen en een gezond nieuwjaar. Proost! Wil jij volgend jaar ook zo warmpjes zitten? Bel Blom even. Hun nummer heb je al. */
+     fijne feestdagen en een gezond nieuwjaar. Proost! Wil jij volgend jaar ook zo warmpjes zitten? Bel Blom even. Het nummer heb je al. */
   const subs = document.getElementById('subs');
   let lastCue = -1;
   const showSub = () => {
