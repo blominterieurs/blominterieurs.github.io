@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Blom Start</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Indie+Flower&display=swap">
 <style>
 :root{--ink:#3A3A3A;--wit:#FFFFFF;--grijs:#F8F8F8;--n300:#EFEFEC;--n500:#DEDED8;--g400:#616161;--fout:#B3261E;
   --display:"Roc Grotesk",roc-grotesk,"Plus Jakarta Sans",Verdana,sans-serif;--body:"Plus Jakarta Sans",Verdana,sans-serif}
@@ -36,12 +36,90 @@ main{max-width:980px;margin:0 auto;padding:40px max(16px,4vw) 64px;display:grid;
 main h1{font-family:var(--display);font-weight:500;font-size:clamp(28px,4vw,40px);line-height:1.05;margin:6px 0 0}
 .groep{display:grid;gap:12px}
 .tegels{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
-.tegel{display:grid;gap:6px;align-content:start;padding:20px;border:1px solid var(--ink);text-decoration:none;color:var(--ink);background:#fff;min-height:132px;transition:background .15s}
-.tegel:hover{background:var(--grijs)}
+.tegel{display:grid;grid-template-rows:auto 1fr;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--ink);overflow:hidden;transition:background .15s}
+.tegel .tk{display:grid;gap:6px;align-content:start;padding:18px 20px 20px;border-top:1px solid var(--ink)}
+.tegel:hover .tk{background:var(--grijs)}
 .tegel b{font-family:var(--display);font-weight:500;font-size:19px}
-.tegel span{font-size:13px;color:var(--g400)}
-.tegel .lbl{justify-self:start;margin-top:auto;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:500;padding:3px 7px;background:var(--n300);color:var(--ink)}
-.tegel.test{border-style:dashed}
+.tegel .tk>span{font-size:13px;color:var(--g400)}
+.tegel .lbl{justify-self:start;margin-top:4px;font-style:normal;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:500;padding:3px 7px;background:var(--n300);color:var(--ink)}
+.tegel.test{border-style:dashed}.tegel.test .tk{border-top-style:dashed}
+
+/* beeld per app: vorm en kleur uit de app zelf. Haaks, geen schaduwen. */
+.bd{position:relative;height:150px;overflow:hidden;background:var(--n200,#F4F4F2)}
+.bd *{box-sizing:border-box}
+.bd .mid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+@media (prefers-reduced-motion:no-preference){.bd *{transition:transform .35s ease,opacity .35s ease}}
+
+/* Collectiekeuze: stapel swipekaarten met echte productfoto's */
+.bd-ck .kaart{position:absolute;left:50%;top:16px;width:84px;height:106px;margin-left:-42px;background:#fff;border:1px solid var(--ink);display:flex;align-items:center;justify-content:center;padding:6px}
+.bd-ck .kaart img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.bd-ck .k1{transform:translateX(-58px) rotate(-9deg)}
+.bd-ck .k2{transform:translateX(58px) rotate(9deg)}
+.bd-ck .k3{transform:translateY(-4px);z-index:2}
+.tegel:hover .bd-ck .k1{transform:translateX(-80px) rotate(-14deg)}
+.tegel:hover .bd-ck .k2{transform:translateX(80px) rotate(14deg)}
+.tegel:hover .bd-ck .k3{transform:translateY(-8px)}
+.bd-ck .knoppen{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:8px;z-index:3}
+.bd-ck .knoppen i{width:24px;height:24px;border:1px solid var(--ink);background:#fff;font-style:normal;font-size:12px;line-height:22px;text-align:center}
+.bd-ck .knoppen i+i{background:var(--ink);color:#fff}
+.bd-ck.test{background:repeating-linear-gradient(-45deg,#fff 0 8px,var(--n200,#F4F4F2) 8px 16px)}
+.bd-ck.test .kaart{border-style:dashed}
+.bd-ck.test img{filter:grayscale(1);opacity:.75}
+
+/* Doelgroepoverzicht: A3 posters per label, in de labelkleuren */
+.bd-dg{background:#fff}
+.bd-dg .rij{position:absolute;left:50%;top:24px;display:flex;transform:translateX(-50%)}
+.bd-dg .poster{width:46px;height:65px;margin-left:-8px;border:1px solid var(--ink);background:var(--c);position:relative}
+.bd-dg .poster:first-child{margin-left:0}
+.bd-dg .poster::before{content:"";position:absolute;left:5px;right:12px;top:6px;height:3px;background:var(--ink)}
+.bd-dg .poster::after{content:"";position:absolute;left:5px;bottom:6px;width:16px;height:16px;border-radius:50%;border:1px solid var(--ink);background:conic-gradient(var(--ink) 0 var(--p),transparent 0)}
+.bd-dg .poster:nth-child(odd){transform:translateY(10px)}
+.tegel:hover .bd-dg .poster{transform:translateY(0)}
+.tegel:hover .bd-dg .poster:nth-child(odd){transform:translateY(6px)}
+.bd-dg .seg{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;gap:4px}
+.bd-dg .seg i{width:14px;height:4px;background:var(--n500)}
+.bd-dg .seg i:first-child{background:var(--ink)}
+
+/* Verslagmaker: A4 verslag op het donkere bureau van de app */
+.bd-vm{background:#1C1C1C}
+.bd-vm .vel{position:absolute;left:50%;top:18px;width:96px;height:136px;margin-left:-48px;background:#fff;padding:12px 11px;display:grid;align-content:start;gap:5px}
+.bd-vm .vel.achter{transform:translate(14px,8px);background:#3A3A3A}
+.tegel:hover .bd-vm .vel.achter{transform:translate(22px,4px)}
+.tegel:hover .bd-vm .vel.voor{transform:translate(-6px,-4px)}
+.bd-vm .vel u{display:block;height:3px;background:#DEDED8;text-decoration:none}
+.bd-vm .vel u.kop{height:6px;width:62%;background:#3A3A3A;margin-bottom:4px}
+.bd-vm .vel u.sub{width:40%;background:#898989;margin-top:4px}
+.bd-vm .vel u.kort{width:70%}
+.bd-vm .tags{position:absolute;right:14px;bottom:12px;display:flex;gap:4px}
+.bd-vm .tags i{font-style:normal;font-size:9px;letter-spacing:.1em;font-weight:500;color:#F4F4F2;border:1px solid #F4F4F2;padding:2px 5px}
+
+/* Kerstkaarten 2026: kaart met handgeschreven tekst, petrol en kerstrood uit de app */
+.bd-kk{background:#0a5f5a}
+.bd-kk .env{position:absolute;left:50%;top:30px;width:150px;height:96px;margin-left:-75px;background:#fbfaf7;transform:rotate(-3deg)}
+.bd-kk .env::before{content:"";position:absolute;inset:0;background:linear-gradient(to bottom right,transparent 49.5%,#DEDED8 50%,transparent 51%),linear-gradient(to bottom left,transparent 49.5%,#DEDED8 50%,transparent 51%);background-size:100% 120%;background-repeat:no-repeat}
+.bd-kk .kaart{position:absolute;left:50%;top:22px;width:140px;height:92px;margin-left:-70px;background:#fff;display:flex;align-items:center;justify-content:center;transform:rotate(4deg)}
+.tegel:hover .bd-kk .kaart{transform:rotate(1deg) translateY(-8px)}
+.bd-kk .hw{font-family:"Indie Flower","Segoe Print",cursive;color:#2a2f8c;font-size:17px;line-height:1.1;text-align:center;transform:rotate(-2deg)}
+.bd-kk .zegel{position:absolute;right:8px;top:8px;width:20px;height:24px;background:#C8102E;outline:2px dotted #fff;outline-offset:-3px}
+.bd-kk .sneeuw{position:absolute;inset:0;background-image:radial-gradient(#fff 1px,transparent 1.5px);background-size:22px 22px;opacity:.25}
+
+/* Gebruikersbeheer: personen als rijen, apps als labels */
+.bd-gb{background:#fff;padding:22px 22px 0}
+.bd-gb .r{display:flex;align-items:center;gap:8px;height:28px;border-top:1px solid var(--n500)}
+.bd-gb .r:first-child{border-top:0;height:22px;background:var(--ink);margin:0 -4px;padding:0 4px}
+.bd-gb .r:first-child u{background:#fff}
+.bd-gb u{display:block;height:4px;width:54px;background:var(--ink);flex:none}
+.bd-gb i{display:block;width:30px;height:12px;border:1px solid var(--ink);background:var(--ink)}
+.bd-gb i.l{background:#fff}
+.bd-gb i.n{border-color:var(--n500);background:#fff}
+.bd-gb .r:first-child i{border-color:#fff;background:transparent}
+
+/* GitHub: takken main en ontwikkeling */
+.bd-gh{background:#fff}
+.bd-gh svg{position:absolute;inset:0;width:100%;height:100%}
+
+/* overig: grote beginletter */
+.bd-ov .mid{font-family:var(--display);font-weight:500;font-size:64px;color:var(--ink)}
 .leeg{font-size:13px;color:var(--g400);margin:0}
 footer{font-size:12px;color:var(--g400)}
 
@@ -281,7 +359,7 @@ fieldset.gb-app:disabled{opacity:.55}
   // De tegels van de apps komen uit de database (gebruikersbeheer.apps), per persoon wat die mag zien.
   const BEHEER = [
     { naam: 'Collectiekeuze test', tekst: 'Testomgeving: tussenversies, keuzes tellen niet mee voor live.', url: BASIS + '/collectiekeuze/test/', test: true },
-    { naam: 'GitHub', tekst: 'Code van alle apps in de organisatie blominterieurs.', url: 'https://github.com/blominterieurs' }
+    { sleutel: 'github', naam: 'GitHub', tekst: 'Code van alle apps in de organisatie blominterieurs.', url: 'https://github.com/blominterieurs' }
   ];
 
   const sb = window.supabase.createClient(CFG.url, CFG.anonKey, {
@@ -396,11 +474,41 @@ fieldset.gb-app:disabled{opacity:.55}
   }
 
   /* ---------- startpagina ---------- */
+  /* Beeld per app: vorm en kleur komen uit de app zelf (zie de repo's). Sleutel = map op blominterieurs.github.io. */
+  const FOTO = 'https://vvvsvgtmslsjegbxppjf.supabase.co/storage/v1/object/public/fotos/v1/';
+  const CK_FOTOS = [   // vrijstaande productfoto's uit de Collectiekeuze (bucket fotos, versie v1)
+    'contractin/voorzijde/Lory-A_Taylor-A-armchair_voorzijde_57208_TAYLOR.png',
+    'contractin/voorzijde/Cervia-Tube-A_Louvre-Flute-Tube-A-armchair_voorzijde_LOUVRE_A_FLU.png',
+    'jms/voorzijde/Fasano_M1267C_voorzijde_56642_SAM_M1.png'
+  ];
+  const fotoKaart = (pad, k) => `<span class="kaart ${k}"><img src="${FOTO + pad}" alt="" loading="lazy" onerror="this.remove()"></span>`;
+  const BEELD = {
+    collectiekeuze: test => `<div class="bd bd-ck${test ? ' test' : ''}" aria-hidden="true">${fotoKaart(CK_FOTOS[0], 'k1')}${fotoKaart(CK_FOTOS[2], 'k2')}${fotoKaart(CK_FOTOS[1], 'k3')}<span class="knoppen"><i>✕</i><i>✓</i></span></div>`,
+    doelgroepoverzicht: () => `<div class="bd bd-dg" aria-hidden="true"><span class="rij">${
+      [['#FFB990', 30], ['#F09491', 55], ['#FED880', 20], ['#91D6AC', 70], ['#6CC296', 45], ['#BFCED6', 60]]
+        .map(([c, p]) => `<span class="poster" style="--c:${c};--p:${p}%"></span>`).join('')}</span><span class="seg"><i></i><i></i><i></i><i></i></span></div>`,
+    verslagmaker: () => `<div class="bd bd-vm" aria-hidden="true"><span class="vel achter"></span><span class="vel voor"><u class="kop"></u><u></u><u class="kort"></u><u class="sub"></u><u></u><u></u><u class="kort"></u><u class="sub"></u><u></u><u class="kort"></u></span><span class="tags"><i>PDF</i><i>WORD</i></span></div>`,
+    'kerstkaarten-2026': () => `<div class="bd bd-kk" aria-hidden="true"><span class="sneeuw"></span><span class="env"></span><span class="kaart"><span class="zegel"></span><span class="hw">Fijne<br>feestdagen!</span></span></div>`,
+    gebruikersbeheer: () => `<div class="bd bd-gb" aria-hidden="true">${
+      [['', '', ''], ['', '', 'l'], ['', 'n', ''], ['l', '', 'n'], ['', '', '']]
+        .map(r => `<span class="r"><u></u>${r.map(c => `<i class="${c}"></i>`).join('')}</span>`).join('')}</div>`,
+    github: () => `<div class="bd bd-gh" aria-hidden="true"><svg viewBox="0 0 300 150" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#3A3A3A" stroke-width="2">
+      <path d="M30 95H270"/><path d="M80 95C100 95 100 55 120 55H200C220 55 220 95 240 95" stroke="#898989" stroke-dasharray="5 4"/>
+      <g fill="#3A3A3A" stroke="none"><rect x="25" y="90" width="10" height="10"/><rect x="75" y="90" width="10" height="10"/><rect x="155" y="90" width="10" height="10"/><rect x="235" y="90" width="10" height="10"/><rect x="265" y="90" width="10" height="10"/></g>
+      <g fill="#fff"><rect x="125" y="50" width="10" height="10"/><rect x="160" y="50" width="10" height="10"/><rect x="195" y="50" width="10" height="10"/></g>
+      <g stroke="none" fill="#616161" font-family="Plus Jakarta Sans,Verdana,sans-serif" font-size="10" letter-spacing="1"><text x="30" y="120">MAIN</text><text x="120" y="40">ONTWIKKELING</text></g></svg></div>`
+  };
+  const sleutelVan = a => a.sleutel || ((a.url || '').match(/github\.io\/([^/?#]+)/) || [])[1] || '';
+  function beeld(a) {
+    const f = BEELD[sleutelVan(a)];
+    if (f) return f(!!a.test);
+    return `<div class="bd bd-ov" aria-hidden="true"><span class="mid">${esc((a.naam || '?').charAt(0).toUpperCase())}</span></div>`;
+  }
   function tegel(a) {
     const el = document.createElement('a');
     el.className = 'tegel' + (a.test ? ' test' : ''); el.href = a.url;
     if (/^https:\/\/github\.com/.test(a.url)) { el.target = '_blank'; el.rel = 'noopener'; }
-    el.innerHTML = `<b>${esc(a.naam)}</b><span>${esc(a.tekst)}</span>${a.test ? '<em class="lbl">Test</em>' : ''}`;
+    el.innerHTML = `${beeld(a)}<span class="tk"><b>${esc(a.naam)}</b><span>${esc(a.tekst)}</span>${a.test ? '<em class="lbl">Test</em>' : ''}</span>`;
     return el;
   }
   async function haalRol() {
@@ -671,7 +779,7 @@ fieldset.gb-app:disabled{opacity:.55}
     const isBeheerder = rol && rol.rol === 'beheerder';
     const magGb = await sb.rpc('mag_app', { p_app: 'gebruikersbeheer' }).then(r => r && r.data === true, () => false);
     if (magGb) {
-      const t = tegel({ naam: 'Gebruikersbeheer', tekst: 'Accounts, toegang per app en wachtwoorden.', url: '#gebruikers' });
+      const t = tegel({ sleutel: 'gebruikersbeheer', naam: 'Gebruikersbeheer', tekst: 'Accounts, toegang per app en wachtwoorden.', url: '#gebruikers' });
       t.onclick = e => { e.preventDefault(); toonGebruikers(); };
       beheer.appendChild(t);
     }
