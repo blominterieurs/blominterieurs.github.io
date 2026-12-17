@@ -118,6 +118,21 @@ main h1{font-family:var(--display);font-weight:500;font-size:clamp(28px,4vw,40px
 .bd-gh{background:#fff}
 .bd-gh svg{position:absolute;inset:0;width:100%;height:100%}
 
+/* KERST: tijdelijk, staat vanzelf uit vanaf 1 januari 2027 (zie KERST_TOT). Daarna mag dit blok en het script weg. */
+.kerstband{display:none}
+body.kerst .kerstband{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;position:relative;background:#0a5f5a;color:#fff;padding:18px max(16px,4vw) 26px;text-align:center;overflow:hidden}
+body.kerst .kerstband p{margin:0;font-family:"Indie Flower","Segoe Print",cursive;font-size:clamp(20px,3vw,26px);line-height:1.1}
+.slinger{position:absolute;left:0;right:0;bottom:6px;height:14px;display:flex;justify-content:space-around;pointer-events:none}
+.slinger i{width:7px;height:9px;background:#fff;opacity:.9}
+.slinger i:nth-child(3n+1){background:#C8102E}
+.slinger i:nth-child(3n+2){background:#F2BF7A}
+body.kerst .slinger::before{content:"";position:absolute;left:0;right:0;top:-3px;height:1px;background:rgba(255,255,255,.45)}
+@media (prefers-reduced-motion:no-preference){.slinger i{animation:twinkel 2.4s ease-in-out infinite}.slinger i:nth-child(2n){animation-delay:1.2s}}
+@keyframes twinkel{50%{opacity:.35}}
+.sneeuwlaag{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.sneeuwlaag i{position:absolute;top:-12px;width:var(--s);height:var(--s);background:#BFCFCD;opacity:.7;animation:vallen var(--d) linear var(--w) infinite}
+@keyframes vallen{to{transform:translate(var(--x),105vh) rotate(180deg)}}
+
 /* overig: grote beginletter */
 .bd-ov .mid{font-family:var(--display);font-weight:500;font-size:64px;color:var(--ink)}
 .leeg{font-size:13px;color:var(--g400);margin:0}
@@ -237,6 +252,7 @@ fieldset.gb-app:disabled{opacity:.55}
     <span class="merk">Blom</span>
     <span class="wie"><span id="wieTekst"></span><button type="button" id="wwKnop">Wachtwoord wijzigen</button><button type="button" id="uitKnop">Uitloggen</button></span>
   </header>
+  <div class="kerstband" aria-label="Fijne feestdagen en een goed 2027"><p>Fijne feestdagen en een goed 2027!</p><span class="slinger" aria-hidden="true"></span></div>
   <main>
     <div>
       <span class="eye">Startpagina</span>
@@ -344,6 +360,22 @@ fieldset.gb-app:disabled{opacity:.55}
   </main>
 </div>
 
+<script>
+/* KERST: sfeer op de startpagina t/m 31 december 2026, vanaf 1 januari vanzelf uit. */
+(function () {
+  const KERST_TOT = new Date(2027, 0, 1);   // lokale tijd, 1 januari 2027 00:00
+  if (new Date() >= KERST_TOT) return;
+  document.body.classList.add('kerst');
+  const sl = document.querySelector('.slinger');
+  if (sl) sl.innerHTML = '<i></i>'.repeat(40);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const laag = document.createElement('div'); laag.className = 'sneeuwlaag'; laag.setAttribute('aria-hidden', 'true');
+  const r = (a, b) => a + Math.random() * (b - a);
+  laag.innerHTML = Array.from({ length: 36 }, () =>
+    `<i style="left:${r(0, 100).toFixed(1)}%;--s:${r(3, 7).toFixed(1)}px;--d:${r(12, 26).toFixed(1)}s;--w:-${r(0, 26).toFixed(1)}s;--x:${r(-40, 40).toFixed(0)}px"></i>`).join('');
+  document.body.appendChild(laag);
+})();
+</script>
 <script src="js/vendor/supabase-2.118.0.js"></script>
 <script>
 /* Blom startpagina: één keer inloggen met je Blom-account (Supabase, alleen @blominterieurs.nl).
