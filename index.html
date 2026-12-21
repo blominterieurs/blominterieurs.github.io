@@ -323,10 +323,9 @@ fieldset.gb-app:disabled{opacity:.55}
           <div class="gb-acties gb-links"><button type="submit" class="gb-knop" id="gbOpslaan">Opslaan</button><button type="button" class="gb-knop gb-licht" id="gbRechtenAnnuleer">Annuleren</button></div>
           <div class="gb-blok">
             <h3>Account</h3>
-            <p class="gb-uitleg">Wachtwoord vergeten? Met Mail voor wachtwoord krijgt de persoon een mail met een knop om zelf een wachtwoord te kiezen. Of zet het terug naar het standaardwachtwoord en geef dat zelf door; dan wordt er geen mail verstuurd.</p>
+            <p class="gb-uitleg">Wachtwoord vergeten of nog geen wachtwoord? Met Mail voor wachtwoord krijgt de persoon een mail met een knop om zelf een wachtwoord te kiezen.</p>
             <div class="gb-acties gb-links">
               <button type="button" class="gb-knop gb-licht" id="gbWwMail">Mail voor wachtwoord</button>
-              <button type="button" class="gb-knop gb-licht" id="gbWwTerug">Wachtwoord terugzetten naar standaard</button>
               <button type="button" class="gb-knop gb-licht gb-rood" id="gbVerwijder">Account verwijderen</button>
             </div>
           </div>
@@ -359,10 +358,10 @@ fieldset.gb-app:disabled{opacity:.55}
       <dialog class="gb-dialoog" id="gbDialoog" aria-labelledby="gbDialoogKop">
         <form id="gbForm" autocomplete="off" novalidate>
           <h2 id="gbDialoogKop">Account toevoegen</h2>
-          <p class="gb-uitleg">Het account wordt meteen aangemaakt. Er wordt geen mail verstuurd; geef het wachtwoord zelf door. Bij de eerste keer inloggen kiest de persoon een eigen wachtwoord.</p>
+          <p class="gb-uitleg">Het account wordt meteen aangemaakt. Laat je het wachtwoord leeg, dan krijgt de persoon meteen de mail om zelf een wachtwoord te kiezen. Vul je wel een wachtwoord in, dan geef je dat zelf door en kiest de persoon bij de eerste keer inloggen een eigen wachtwoord.</p>
           <label class="gb-veld">E-mailadres<input id="gbEmail" type="email" placeholder="naam@blominterieurs.nl" required></label>
           <label class="gb-veld">Naam<input id="gbNaam" type="text" placeholder="Voor- en achternaam"></label>
-          <label class="gb-veld">Wachtwoord<input id="gbWw" type="text" placeholder="Leeg laten = standaardwachtwoord" autocomplete="off" spellcheck="false"></label>
+          <label class="gb-veld">Wachtwoord<input id="gbWw" type="text" placeholder="Leeg laten = persoon kiest zelf via mail" autocomplete="off" spellcheck="false"></label>
           <div class="gb-veld">Toegang<div class="gb-keuzes" id="gbNieuwApps"></div></div>
           <p class="gb-meld fout" id="gbNieuwFout" role="alert"></p>
           <div class="gb-acties"><button type="button" class="gb-knop gb-licht" id="gbAnnuleer">Annuleren</button><button type="submit" class="gb-knop" id="gbKnop">Account aanmaken</button></div>
@@ -679,7 +678,6 @@ fieldset.gb-app:disabled{opacity:.55}
     $('gbRechtenLijst').classList.toggle('gb-uit', beh);
     $('gbBehUitleg').hidden = !beh;
     $('gbVerwijder').hidden = !GB.ikBeh || g.email === ik;
-    $('gbWwTerug').hidden = g.email === ik;
     $('gbWwMail').hidden = g.email === ik || stand === 'nog geen account';
   }
   $('gbBeh').addEventListener('change', () => { $('gbRechtenLijst').classList.toggle('gb-uit', $('gbBeh').checked); $('gbBehUitleg').hidden = !$('gbBeh').checked; });
@@ -714,15 +712,7 @@ fieldset.gb-app:disabled{opacity:.55}
     sluitRechten();
     gbMeld(gedaan.length ? 'Opgeslagen voor ' + (g.naam || g.email) + '.' : 'Er was niets gewijzigd.');
   });
-  // wachtwoord terugzetten en account verwijderen
-  $('gbWwTerug').onclick = async () => {
-    const g = persoon(GB.wie);
-    if (!confirm('Het wachtwoord van ' + (g.naam || g.email) + ' terugzetten naar het standaardwachtwoord?\n\nHet huidige wachtwoord werkt daarna niet meer. Bij de eerstvolgende keer inloggen moet de persoon een eigen wachtwoord kiezen. Er wordt geen mail verstuurd.')) return;
-    $('gbWwTerug').disabled = true;
-    const { error } = await functie('account-aanmaken', { email: g.email, naam: g.naam || '', rol: g.rol });
-    $('gbWwTerug').disabled = false;
-    gbMeld(error ? gbFout(error) : (g.naam || g.email) + ' heeft weer het standaardwachtwoord. Geef het zelf door.', !!error); laadGebruikers();
-  };
+  // account verwijderen
   $('gbVerwijder').onclick = async () => {
     const g = persoon(GB.wie);
     if (!confirm(g.email + ' verwijderen?\n\nHet account wordt helemaal verwijderd, ook het wachtwoord en de toegang tot alle apps.\nGemaakte keuzes in de Collectiekeuze blijven bewaard.')) return;
@@ -808,9 +798,16 @@ fieldset.gb-app:disabled{opacity:.55}
     // apps die standaard aan staan maar hier zijn uitgevinkt, gaan weer uit
     for (const app of uit) { if ((GB.apps.find(a => a.code === app) || {}).standaard_aan) { const r = await sb.rpc('zichtbaarheid_zet', { p_email: em, p_app: app, p_zichtbaar: false }); if (r.error) mis.push(appNaam(app)); } }
     knop.disabled = false; $('gbDialoog').close();
-    const welk = ww ? 'het ingevulde wachtwoord' : 'het standaardwachtwoord';
-    gbMeld((data && data.nieuw === false ? em + ' bestond al en heeft opnieuw ' + welk + ' gekregen.' : 'Account voor ' + em + ' aangemaakt met ' + welk + '.')
-      + ' Geef het zelf door; er is geen mail verstuurd.' + (mis.length ? ' Let op: niet gelukt voor ' + mis.join(', ') + '.' : ''), mis.length > 0);
+    let tekst;
+    if (ww) tekst = (data && data.nieuw === false ? em + ' bestond al en heeft het ingevulde wachtwoord gekregen.' : 'Account voor ' + em + ' aangemaakt met het ingevulde wachtwoord.') + ' Geef het zelf door.';
+    else {
+      // geen wachtwoord ingevuld: meteen de mail waarmee de persoon zelf een wachtwoord kiest
+      const r = await sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + location.pathname });
+      tekst = (data && data.nieuw === false ? em + ' bestond al.' : 'Account voor ' + em + ' aangemaakt.')
+        + (r.error ? ' De mail om een wachtwoord te kiezen is niet verstuurd' + (/rate|limit|security purposes|seconds/i.test(r.error.message) ? ' (maximaal 2 per uur)' : '') + '. Stuur hem later via Rechten aanpassen, Mail voor wachtwoord.'
+          : ' Er is een mail gestuurd waarmee de persoon zelf een wachtwoord kiest.');
+    }
+    gbMeld(tekst + (mis.length ? ' Let op: niet gelukt voor ' + mis.join(', ') + '.' : ''), mis.length > 0);
     $('gbEmail').value = ''; $('gbNaam').value = ''; $('gbWw').value = ''; laadGebruikers();
   });
 
