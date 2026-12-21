@@ -323,8 +323,9 @@ fieldset.gb-app:disabled{opacity:.55}
           <div class="gb-acties gb-links"><button type="submit" class="gb-knop" id="gbOpslaan">Opslaan</button><button type="button" class="gb-knop gb-licht" id="gbRechtenAnnuleer">Annuleren</button></div>
           <div class="gb-blok">
             <h3>Account</h3>
-            <p class="gb-uitleg">Wachtwoord vergeten? Zet het terug naar het standaardwachtwoord en geef dat zelf door. Er wordt geen mail verstuurd; bij de eerstvolgende keer inloggen kiest de persoon een eigen wachtwoord.</p>
+            <p class="gb-uitleg">Wachtwoord vergeten? Met Mail voor wachtwoord krijgt de persoon een mail met een knop om zelf een wachtwoord te kiezen. Of zet het terug naar het standaardwachtwoord en geef dat zelf door; dan wordt er geen mail verstuurd.</p>
             <div class="gb-acties gb-links">
+              <button type="button" class="gb-knop gb-licht" id="gbWwMail">Mail voor wachtwoord</button>
               <button type="button" class="gb-knop gb-licht" id="gbWwTerug">Wachtwoord terugzetten naar standaard</button>
               <button type="button" class="gb-knop gb-licht gb-rood" id="gbVerwijder">Account verwijderen</button>
             </div>
@@ -630,17 +631,17 @@ fieldset.gb-app:disabled{opacity:.55}
         <th scope="row"><b>${esc(g.naam || g.email.split('@')[0])}${g.email === ik ? ' <span class="gb-jij">jij</span>' : ''}</b><small>${esc(g.email)}</small></th>
         <td><div class="gb-chips">${rechten}</div></td>
         <td class="gb-status"><span>${g.laatst_ingelogd ? 'Laatst ingelogd ' + dag(g.laatst_ingelogd) : 'Nog niet ingelogd'}</span>${stand && stand !== 'eigen wachtwoord' ? `<span class="gb-let">${stand === 'nog geen account' ? 'Nog geen account' : 'Moet nog een eigen wachtwoord kiezen'}</span>` : ''}</td>
-        <td class="gb-eind">${magAanpassen && stand !== 'nog geen account' && g.email !== ik ? `<button type="button" class="gb-knop gb-licht gb-klein" data-wwmail="${esc(g.email)}" title="Stuurt een mail waarmee deze persoon zelf een wachtwoord kiest">Mail voor wachtwoord</button>` : ''}${magAanpassen ? `<button type="button" class="gb-knop gb-licht gb-klein" data-bewerk="${esc(g.email)}">Rechten aanpassen</button>` : ''}</td>
+        <td class="gb-eind">${magAanpassen ? `<button type="button" class="gb-knop gb-licht gb-klein" data-bewerk="${esc(g.email)}">Rechten aanpassen</button>` : ''}</td>
       </tr>`;
     };
     $('gbTabel').innerHTML = `<table class="gb-tabel"><thead><tr><th scope="col">Persoon</th><th scope="col">Huidige rechten</th><th scope="col">Account</th><th></th></tr></thead>
       <tbody>${zichtbaar.map(rij).join('') || '<tr><td colspan="4" class="leeg">Niemand gevonden.</td></tr>'}</tbody></table>`;
   }
   $('gbTabel').addEventListener('click', e => {
-    const b = e.target.closest('[data-bewerk]'); if (b) return openRechten(b.dataset.bewerk);
-    const m = e.target.closest('[data-wwmail]'); if (m) stuurWwMail(m.dataset.wwmail, m);
+    const b = e.target.closest('[data-bewerk]'); if (b) openRechten(b.dataset.bewerk);
   });
   // mail met een knop waarmee de persoon zelf een (nieuw) wachtwoord kiest; het huidige wachtwoord blijft werken tot dan
+  $('gbWwMail').onclick = e => stuurWwMail(GB.wie, e.currentTarget);
   async function stuurWwMail(email, knop) {
     const g = persoon(email) || { email }, wie = g.naam || email;
     if (!confirm('Mail sturen naar ' + email + '?\n\n' + wie + ' krijgt een mail met een knop om zelf een wachtwoord te kiezen. De knop werkt één keer en is een uur geldig. Het huidige wachtwoord blijft werken tot er een nieuw is gekozen.\n\nEr kunnen maximaal 2 van deze mails per uur worden verstuurd.')) return;
@@ -679,6 +680,7 @@ fieldset.gb-app:disabled{opacity:.55}
     $('gbBehUitleg').hidden = !beh;
     $('gbVerwijder').hidden = !GB.ikBeh || g.email === ik;
     $('gbWwTerug').hidden = g.email === ik;
+    $('gbWwMail').hidden = g.email === ik || stand === 'nog geen account';
   }
   $('gbBeh').addEventListener('change', () => { $('gbRechtenLijst').classList.toggle('gb-uit', $('gbBeh').checked); $('gbBehUitleg').hidden = !$('gbBeh').checked; });
   $('gbRechtenTerug').onclick = sluitRechten; $('gbRechtenAnnuleer').onclick = sluitRechten;
