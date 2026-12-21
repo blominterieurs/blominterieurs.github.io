@@ -213,12 +213,6 @@ main.gb-open>:not(#gbGroep){display:none}
 .gb-chip.gb-vol{letter-spacing:.02em}
 .gb-status span{display:block;font-size:12px;color:var(--g400);white-space:nowrap}
 .gb-status .gb-let{color:#8A4B0F;font-weight:500}
-.gb-status .gb-sw-tip{white-space:normal;color:var(--ink);font-size:12px}
-.gb-status .gb-sw-tip code{font-family:ui-monospace,Menlo,monospace;background:#F8F8F8;border:1px solid #E5E5E5;padding:0 4px}
-.gb-sw{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px;padding:10px 12px;border:1px dashed #C9C9C9;background:#F8F8F8;font-size:13px}
-.gb-sw label{font-weight:500}
-.gb-sw label small{display:block;font-weight:400;color:var(--g400);font-size:11.5px}
-.gb-sw input{height:34px;border:1px solid #C9C9C9;border-radius:0;padding:0 10px;font:inherit;min-width:200px}
 .gb-knop.gb-klein{height:34px;font-size:13px;padding:0 14px}
 .gb-tabel .gb-eind{width:1%;white-space:nowrap}
 
@@ -293,11 +287,6 @@ fieldset.gb-app:disabled{opacity:.55}
           <input type="search" id="gbZoek" placeholder="Zoek op naam of e-mailadres" aria-label="Zoek een persoon">
           <span class="gb-telling" id="gbTelling"></span>
         </div>
-        <form class="gb-sw" id="gbSw" hidden autocomplete="off">
-          <label for="gbSwVeld">Standaardwachtwoord voor de eerste keer inloggen <small>alleen zichtbaar voor beheerders</small></label>
-          <input type="text" id="gbSwVeld" autocomplete="off" spellcheck="false" placeholder="Vul hier het standaardwachtwoord in">
-          <button type="submit" class="gb-knop gb-licht gb-klein">Opslaan</button>
-        </form>
         <div class="gb-wrap" id="gbTabel"><p class="leeg">Laden…</p></div>
         <p class="gb-noot">Je ziet hier per persoon welke apps die nu mag gebruiken. Een lichte rand betekent alleen lezen. Met "Rechten aanpassen" wijzig je de toegang van één persoon.</p>
       </div>
@@ -599,14 +588,10 @@ fieldset.gb-app:disabled{opacity:.55}
     : [['geen', 'Geen toegang'], ['lezen', 'Alleen lezen'], ['bewerken', 'Lezen en bewerken']];
 
   async function laadGebruikers() {
-    const [lijst, zicht, ww, sw] = await Promise.all([sb.rpc('gebruikers_lijst'), sb.rpc('zichtbaarheid_lijst'), sb.rpc('wachtwoord_stand_lijst'),
-      sb.rpc('instelling_beheerder', { p_sleutel: 'standaardwachtwoord' })]);
+    const [lijst, zicht, ww] = await Promise.all([sb.rpc('gebruikers_lijst'), sb.rpc('zichtbaarheid_lijst'), sb.rpc('wachtwoord_stand_lijst')]);
     if (lijst.error) { $('gbTabel').innerHTML = '<p class="leeg fout">' + esc(gbFout(lijst.error)) + '</p>'; return; }
     const Z = zicht.data || {};
     Object.assign(GB, { lijst: lijst.data || [], apps: Z.apps || [], zb: Z.zichtbaar || {}, al: Z.alleen_lezen || {}, ww: ww.data || {}, ikBeh: !!Z.ik_beheerder, magBew: Z.ik_bewerken !== false });
-    // standaardwachtwoord: de database geeft het alleen aan beheerders; anderen krijgen niets
-    GB.sw = GB.ikBeh && !sw.error ? (sw.data || '') : '';
-    $('gbSw').hidden = !GB.ikBeh; if (GB.ikBeh) $('gbSwVeld').value = GB.sw;
     $('gbNieuwKnop').hidden = !GB.magBew;
     $('gbTabApps').hidden = !GB.ikBeh;
     tekenGebruikers(); tekenApps();
@@ -631,7 +616,7 @@ fieldset.gb-app:disabled{opacity:.55}
       return `<tr>
         <th scope="row"><b>${esc(g.naam || g.email.split('@')[0])}${g.email === ik ? ' <span class="gb-jij">jij</span>' : ''}</b><small>${esc(g.email)}</small></th>
         <td><div class="gb-chips">${rechten}</div></td>
-        <td class="gb-status"><span>${g.laatst_ingelogd ? 'Laatst ingelogd ' + dag(g.laatst_ingelogd) : 'Nog niet ingelogd'}</span>${stand && stand !== 'eigen wachtwoord' ? `<span class="gb-let">${stand === 'nog geen account' ? 'Nog geen account' : 'Moet nog een eigen wachtwoord kiezen'}</span>${GB.ikBeh && stand !== 'nog geen account' ? (GB.sw ? `<span class="gb-sw-tip">Eerste keer inloggen met het standaardwachtwoord <code>${esc(GB.sw)}</code></span>` : '<span class="gb-sw-tip">Eerste keer inloggen met het standaardwachtwoord (vul het hierboven in)</span>') : ''}` : ''}</td>
+        <td class="gb-status"><span>${g.laatst_ingelogd ? 'Laatst ingelogd ' + dag(g.laatst_ingelogd) : 'Nog niet ingelogd'}</span>${stand && stand !== 'eigen wachtwoord' ? `<span class="gb-let">${stand === 'nog geen account' ? 'Nog geen account' : 'Moet nog een eigen wachtwoord kiezen'}</span>` : ''}</td>
         <td class="gb-eind">${magAanpassen ? `<button type="button" class="gb-knop gb-licht gb-klein" data-bewerk="${esc(g.email)}">Rechten aanpassen</button>` : ''}</td>
       </tr>`;
     };
@@ -639,14 +624,6 @@ fieldset.gb-app:disabled{opacity:.55}
       <tbody>${zichtbaar.map(rij).join('') || '<tr><td colspan="4" class="leeg">Niemand gevonden.</td></tr>'}</tbody></table>`;
   }
   $('gbTabel').addEventListener('click', e => { const b = e.target.closest('[data-bewerk]'); if (b) openRechten(b.dataset.bewerk); });
-  $('gbSw').addEventListener('submit', async e => {
-    e.preventDefault(); if (!GB.ikBeh) return;
-    const w = $('gbSwVeld').value.trim();
-    const { error } = await sb.rpc('instelling_zet', { p_sleutel: 'standaardwachtwoord', p_waarde: w });
-    if (error) { gbMeld(gbFout(error), true); return; }
-    GB.sw = w; gbMeld(w ? 'Opgeslagen. Alleen beheerders zien het standaardwachtwoord bij de mensen die nog een eigen wachtwoord moeten kiezen.' : 'Het standaardwachtwoord wordt niet meer getoond.');
-    tekenGebruikers();
-  });
 
   /* apart scherm: de rechten van één persoon aanpassen, met Opslaan */
   function openRechten(email) {
