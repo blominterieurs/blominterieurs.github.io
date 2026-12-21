@@ -225,6 +225,7 @@ main.gb-open>:not(#gbGroep){display:none}
 .gb-status span{display:block;font-size:12px;color:var(--g400);white-space:nowrap}
 .gb-status .gb-let{color:#8A4B0F;font-weight:500}
 .gb-knop.gb-klein{height:34px;font-size:13px;padding:0 14px}
+.gb-eind{white-space:nowrap}.gb-eind .gb-knop+.gb-knop{margin-left:6px}
 .gb-tabel .gb-eind{width:1%;white-space:nowrap}
 
 /* apart scherm: rechten van één persoon */
@@ -322,9 +323,8 @@ fieldset.gb-app:disabled{opacity:.55}
           <div class="gb-acties gb-links"><button type="submit" class="gb-knop" id="gbOpslaan">Opslaan</button><button type="button" class="gb-knop gb-licht" id="gbRechtenAnnuleer">Annuleren</button></div>
           <div class="gb-blok">
             <h3>Account</h3>
-            <p class="gb-uitleg">Wachtwoord vergeten? Stuur een resetlink: de persoon krijgt een mail en kiest via de link zelf een nieuw wachtwoord. Of zet het terug naar het standaardwachtwoord en geef dat zelf door; dan wordt er geen mail verstuurd en kiest de persoon bij de eerstvolgende keer inloggen een eigen wachtwoord.</p>
+            <p class="gb-uitleg">Wachtwoord vergeten? Zet het terug naar het standaardwachtwoord en geef dat zelf door. Er wordt geen mail verstuurd; bij de eerstvolgende keer inloggen kiest de persoon een eigen wachtwoord.</p>
             <div class="gb-acties gb-links">
-              <button type="button" class="gb-knop gb-licht" id="gbWwLink">Resetlink mailen</button>
               <button type="button" class="gb-knop gb-licht" id="gbWwTerug">Wachtwoord terugzetten naar standaard</button>
               <button type="button" class="gb-knop gb-licht gb-rood" id="gbVerwijder">Account verwijderen</button>
             </div>
@@ -486,7 +486,7 @@ fieldset.gb-app:disabled{opacity:.55}
     scherm.innerHTML = `<form novalidate>
       <span class="eye">Blom</span>
       <h1>${verplicht ? 'Kies je eigen wachtwoord' : eerste ? 'Kies een wachtwoord' : 'Wachtwoord wijzigen'}</h1>
-      <p>${verplicht === 'link' ? 'Je bent ingelogd via de resetlink uit de mail. Kies nu een nieuw wachtwoord.' : verplicht ? 'Je bent ingelogd met een tijdelijk wachtwoord van de beheerder. Kies nu een eigen wachtwoord.' : eerste ? 'Daarmee log je voortaan op elk apparaat in, zonder mail.' : 'Kies een nieuw wachtwoord.'} Minimaal 8 tekens.</p>
+      <p>${verplicht ? 'Je bent ingelogd met een tijdelijk wachtwoord van de beheerder. Kies nu een eigen wachtwoord.' : eerste ? 'Daarmee log je voortaan op elk apparaat in, zonder mail.' : 'Kies een nieuw wachtwoord.'} Minimaal 8 tekens.</p>
       <input type="email" autocomplete="username" value="${esc(user ? user.email : email)}" readonly hidden>
       <input type="password" autocomplete="new-password" placeholder="Nieuw wachtwoord" aria-label="Nieuw wachtwoord" minlength="8" required>
       <input type="password" autocomplete="new-password" placeholder="Herhaal wachtwoord" aria-label="Herhaal wachtwoord" minlength="8" required>
@@ -630,13 +630,29 @@ fieldset.gb-app:disabled{opacity:.55}
         <th scope="row"><b>${esc(g.naam || g.email.split('@')[0])}${g.email === ik ? ' <span class="gb-jij">jij</span>' : ''}</b><small>${esc(g.email)}</small></th>
         <td><div class="gb-chips">${rechten}</div></td>
         <td class="gb-status"><span>${g.laatst_ingelogd ? 'Laatst ingelogd ' + dag(g.laatst_ingelogd) : 'Nog niet ingelogd'}</span>${stand && stand !== 'eigen wachtwoord' ? `<span class="gb-let">${stand === 'nog geen account' ? 'Nog geen account' : 'Moet nog een eigen wachtwoord kiezen'}</span>` : ''}</td>
-        <td class="gb-eind">${magAanpassen ? `<button type="button" class="gb-knop gb-licht gb-klein" data-bewerk="${esc(g.email)}">Rechten aanpassen</button>` : ''}</td>
+        <td class="gb-eind">${magAanpassen && stand !== 'nog geen account' && g.email !== ik ? `<button type="button" class="gb-knop gb-licht gb-klein" data-wwmail="${esc(g.email)}" title="Stuurt een mail waarmee deze persoon zelf een wachtwoord kiest">Mail voor wachtwoord</button>` : ''}${magAanpassen ? `<button type="button" class="gb-knop gb-licht gb-klein" data-bewerk="${esc(g.email)}">Rechten aanpassen</button>` : ''}</td>
       </tr>`;
     };
     $('gbTabel').innerHTML = `<table class="gb-tabel"><thead><tr><th scope="col">Persoon</th><th scope="col">Huidige rechten</th><th scope="col">Account</th><th></th></tr></thead>
       <tbody>${zichtbaar.map(rij).join('') || '<tr><td colspan="4" class="leeg">Niemand gevonden.</td></tr>'}</tbody></table>`;
   }
-  $('gbTabel').addEventListener('click', e => { const b = e.target.closest('[data-bewerk]'); if (b) openRechten(b.dataset.bewerk); });
+  $('gbTabel').addEventListener('click', e => {
+    const b = e.target.closest('[data-bewerk]'); if (b) return openRechten(b.dataset.bewerk);
+    const m = e.target.closest('[data-wwmail]'); if (m) stuurWwMail(m.dataset.wwmail, m);
+  });
+  // mail met een knop waarmee de persoon zelf een (nieuw) wachtwoord kiest; het huidige wachtwoord blijft werken tot dan
+  async function stuurWwMail(email, knop) {
+    const g = persoon(email) || { email }, wie = g.naam || email;
+    if (!confirm('Mail sturen naar ' + email + '?\n\n' + wie + ' krijgt een mail met een knop om zelf een wachtwoord te kiezen. De knop werkt één keer en is een uur geldig. Het huidige wachtwoord blijft werken tot er een nieuw is gekozen.\n\nEr kunnen maximaal 2 van deze mails per uur worden verstuurd.')) return;
+    const tekst = knop.textContent; knop.disabled = true; knop.textContent = 'Versturen…';
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+    knop.disabled = false; knop.textContent = tekst;
+    gbMeld(error ? (/rate|limit|security purposes|seconds/i.test(error.message)
+        ? 'De mail is niet verstuurd: er kunnen maximaal 2 mails per uur worden verstuurd. Probeer het later nog eens.'
+        : 'De mail is niet verstuurd: ' + error.message)
+      : 'Mail verstuurd naar ' + email + '. Met de knop in die mail kiest ' + wie + ' zelf een wachtwoord.', !!error);
+    window.scrollTo(0, 0);
+  }
 
   /* apart scherm: de rechten van één persoon aanpassen, met Opslaan */
   function openRechten(email) {
@@ -663,7 +679,6 @@ fieldset.gb-app:disabled{opacity:.55}
     $('gbBehUitleg').hidden = !beh;
     $('gbVerwijder').hidden = !GB.ikBeh || g.email === ik;
     $('gbWwTerug').hidden = g.email === ik;
-    $('gbWwLink').hidden = g.email === ik || stand === 'nog geen account';
   }
   $('gbBeh').addEventListener('change', () => { $('gbRechtenLijst').classList.toggle('gb-uit', $('gbBeh').checked); $('gbBehUitleg').hidden = !$('gbBeh').checked; });
   $('gbRechtenTerug').onclick = sluitRechten; $('gbRechtenAnnuleer').onclick = sluitRechten;
@@ -697,24 +712,7 @@ fieldset.gb-app:disabled{opacity:.55}
     sluitRechten();
     gbMeld(gedaan.length ? 'Opgeslagen voor ' + (g.naam || g.email) + '.' : 'Er was niets gewijzigd.');
   });
-  // resetlink mailen, wachtwoord terugzetten en account verwijderen
-  // De resetlink verstuurt Supabase zelf (mailsjabloon Reset password). De link komt terug op deze pagina;
-  // daar ziet de persoon het scherm om een nieuw wachtwoord te kiezen (gebeurtenis PASSWORD_RECOVERY).
-  $('gbWwLink').onclick = async () => {
-    const g = persoon(GB.wie), wie = g.naam || g.email;
-    if (!confirm('Een resetlink mailen naar ' + g.email + '?\n\nDe persoon kiest via de link in de mail zelf een nieuw wachtwoord. Het huidige wachtwoord blijft werken tot dan.')) return;
-    $('gbWwLink').disabled = true;
-    const { error } = await sb.auth.resetPasswordForEmail(g.email, { redirectTo: location.origin + location.pathname });
-    $('gbWwLink').disabled = false;
-    if (error) {
-      gbMeld(/rate|429|security purposes|seconds/i.test(error.message + ' ' + (error.status || ''))
-        ? 'Er kan nu even geen mail worden verstuurd (er geldt een maximum per uur). Probeer het later, of zet het wachtwoord terug naar standaard.'
-        : 'Mailen lukte niet: ' + error.message, true);
-      return;
-    }
-    sb.rpc('wachtwoord_resetlink_verstuurd', { p_email: g.email }).then(() => {}, () => {});   // wachtwoordlog
-    gbMeld('Resetlink gemaild naar ' + wie + '.');
-  };
+  // wachtwoord terugzetten en account verwijderen
   $('gbWwTerug').onclick = async () => {
     const g = persoon(GB.wie);
     if (!confirm('Het wachtwoord van ' + (g.naam || g.email) + ' terugzetten naar het standaardwachtwoord?\n\nHet huidige wachtwoord werkt daarna niet meer. Bij de eerstvolgende keer inloggen moet de persoon een eigen wachtwoord kiezen. Er wordt geen mail verstuurd.')) return;
@@ -852,7 +850,7 @@ fieldset.gb-app:disabled{opacity:.55}
     if (magGb) window.addEventListener('hashchange', () => { if (location.hash === '#gebruikers') toonGebruikers(); });
     scherm.hidden = true; $('app').hidden = false;
     const meta = user.user_metadata || {};
-    if (herstel) { herstel = false; setTimeout(() => toonWachtwoord(false, 'link'), 0); }
+    if (herstel) { herstel = false; setTimeout(() => toonWachtwoord(false, true), 0); }
     else if (meta.wachtwoord_wijzigen) setTimeout(() => toonWachtwoord(true, true), 0);
     else if (!meta.wachtwoord) setTimeout(() => toonWachtwoord(true), 0);
   }
@@ -862,7 +860,7 @@ fieldset.gb-app:disabled{opacity:.55}
   let herstel = false;   // ingelogd via een link voor een nieuw wachtwoord
   async function start() {
     sb.auth.onAuthStateChange((ev, s) => {
-      if (ev === 'PASSWORD_RECOVERY') { herstel = true; if (gestart) setTimeout(() => toonWachtwoord(false, 'link'), 0); }
+      if (ev === 'PASSWORD_RECOVERY') { herstel = true; if (gestart) setTimeout(() => toonWachtwoord(false, true), 0); }
       if (s && isBlom(s.user)) setTimeout(() => ga(s.user), 0);
       else if (s && !isBlom(s.user)) { sb.auth.signOut(); toonLogin('Dit account heeft geen toegang. Gebruik je ' + CFG.domein + ' adres.'); }
       else if (ev === 'SIGNED_OUT') { gestart = false; toonLogin(); }
